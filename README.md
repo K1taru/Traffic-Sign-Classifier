@@ -1,28 +1,44 @@
-# GTSRB Traffic Sign Classifier 🚦
+# Traffic Sign Classifier - GTSRB
 
-A deep learning traffic sign recognition system using PyTorch with ResNet50 and EfficientNet-B3 architectures, trained on the German Traffic Sign Recognition Benchmark (GTSRB) dataset.
+**Identify Traffic signs in images and videos with a trained classifier.**
 
-[![Python 3.8+](https://img.shields.io/badge/python-3.8+-blue.svg)](https://www.python.org/downloads/)
-[![PyTorch](https://img.shields.io/badge/PyTorch-2.0+-red.svg)](https://pytorch.org/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+This project gives students and developers a way to explore traffic sign recognition: run a notebook on a photo or video to see a predicted sign and confidence score, or train a model on the German Traffic Sign Recognition Benchmark (GTSRB). It includes a trained ResNet50 checkpoint and a training configuration for EfficientNet-B3, so visitors can try inference or study how the models are built and evaluated.
 
-## 🎯 Project Overview
+**Get started:** [Train a model](docs/QUICK_START.md) · [Run the image and video notebook](App/Traffic_Sign_Classifier.ipynb) · [Read the trained model report](src/archive/documentation/GTSRB_resnet50_E18_VAL100.00.md)
 
-This project implements a state-of-the-art traffic sign classifier designed for self-driving car applications. It achieves 95-99% accuracy on the GTSRB dataset using advanced deep learning techniques including transfer learning, class balancing, and comprehensive data augmentation.
+## What you can do
 
-### Key Features
+- **Recognize signs in photos and videos.** The inference notebook supports common image and video formats and shows the predicted class with a confidence score.
+- **Train and compare two model designs.** The training notebook supports ResNet50 (25.6M parameters in its base architecture; 23.5M in the trained classifier) and EfficientNet-B3 (about 12M parameters).
+- **Focus training on the sign.** Region of interest (ROI) cropping removes surrounding image content; augmentation varies images during training.
+- **Handle uneven class sizes.** Weighted sampling and a weighted loss help with the 43-class dataset's imbalance.
+- **Follow and inspect results.** Track top-1 and top-5 accuracy, loss, and learning rate, then review confusion matrices, per-class metrics, error analysis, and more than 10 visualizations.
+- **Save and reuse a model.** Checkpoints use descriptive names and retain the weights, optimizer state, training history, and configuration. Dropout, weight decay, early stopping, and gradient clipping are available in training.
 
-- **Dual Model Architecture Support**: ResNet50 (25.6M params) and EfficientNet-B3 (12M params)
-- **Advanced Preprocessing**: ROI (Region of Interest) cropping to focus on sign content
-- **Class Imbalance Handling**: Weighted sampling and weighted loss for 43-class imbalanced dataset
-- **Comprehensive Overfitting Prevention**: Dropout, weight decay, early stopping, gradient clipping
-- **Multi-Metric Tracking**: Top-1, Top-5 accuracy, loss curves, learning rate scheduling
-- **Extensive Post-Processing**: Confusion matrices, per-class analysis, error analysis, 10+ visualizations
-- **Production-Ready**: Clear model naming, checkpoint saving, reproducible training
+The trained ResNet50 reached **99.11% test accuracy on GTSRB**; the [training report](src/archive/documentation/GTSRB_resnet50_E18_VAL100.00.md) records the full evaluation. This is a benchmark result, not a validation of road use.
+
+## Tech stack
+
+![Python logo badge](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
+![PyTorch logo badge](https://img.shields.io/badge/PyTorch-EE4C2C?logo=pytorch&logoColor=white)
+![Jupyter logo badge](https://img.shields.io/badge/Jupyter-F37626?logo=jupyter&logoColor=white)
+![OpenCV logo badge](https://img.shields.io/badge/OpenCV-5C3EE8?logo=opencv&logoColor=white)
+![scikit-learn logo badge](https://img.shields.io/badge/scikit--learn-F7931E?logo=scikitlearn&logoColor=white)
+
+| Technology | Role |
+| --- | --- |
+| Python | Training, inference, and dataset utilities |
+| PyTorch and TorchVision | Model architectures, training, and image transforms |
+| Jupyter | Training and inference notebooks |
+| OpenCV | Video reading and frame processing |
+| scikit-learn | Evaluation metrics and analysis |
+
+See [requirements.txt](requirements.txt) for the complete dependency list. The project is [MIT licensed](LICENSE).
 
 ## 📊 Dataset
 
 **GTSRB (German Traffic Sign Recognition Benchmark)**
+
 - **Training Samples**: 39,209 images (split into 90% train, 10% validation)
 - **Test Samples**: 12,630 images
 - **Classes**: 43 different traffic sign types
@@ -34,56 +50,57 @@ This project implements a state-of-the-art traffic sign classifier designed for 
 
 ### Prerequisites
 
-```bash
-# Python 3.8 or higher
-# NVIDIA GPU with CUDA support (recommended)
-# 16GB RAM minimum, 32GB recommended
-# 6GB GPU VRAM minimum
-```
+- Python 3.8 or higher and a Jupyter installation
+- NVIDIA GPU with CUDA support recommended for training
+- 16 GB RAM minimum (32 GB recommended) and 6 GB GPU VRAM minimum for the documented training setup
 
 ### Installation
 
 1. **Clone the repository**
+
 ```bash
 git clone https://github.com/K1taru/Traffic-Sign-Classifier-Model.git
 cd Traffic-Sign-Classifier-Model
 ```
 
 2. **Install dependencies**
+
 ```bash
-pip install -r requirements.txt
+python3 -m pip install -r requirements.txt jupyter kagglehub
 ```
 
 3. **Download GTSRB dataset**
+
 ```bash
-python utils/kaggle_dataset_installer.py
+python3 utils/kaggle_dataset_installer.py
 ```
-*Note: Requires Kaggle API credentials in `~/.kaggle/kaggle.json`*
+
+The installer prints the KaggleHub download location. Copy or extract the `Train/` and `Test/` image folders into `dataset/` alongside the CSV files already in this repository. If Kaggle requests authentication, configure credentials as described in [dataset/README.md](dataset/README.md). The training notebook expects those paths under `dataset/`.
 
 ### Training
 
 1. **Open the Jupyter notebook**
+
 ```bash
 jupyter notebook src/traffic_sign_classifier_model.ipynb
 ```
 
 2. **Configure model architecture** (Cell 6)
+
 ```python
-MODEL_ARCH = 'efficientnet_b3'  # or 'resnet50'
+MODEL_ARCH = 'resnet50'  # or 'efficientnet_b3'
 ```
 
 3. **Run all cells** to train the model
 
-4. **Find trained model** in `models/` directory:
-```
-GTSRB_resnet50_E18_VAL100.00.pth
-```
+4. **Find your newly trained model** in `models/`. The bundled ResNet50 checkpoint, `GTSRB_resnet50_E18_VAL100.00.pth`, is in [`App/model/`](App/model/).
 
 See [`docs/QUICK_START.md`](docs/QUICK_START.md) for detailed training guide.
 
 ### Inference on Images/Videos
 
 1. **Open the inference notebook**
+
 ```bash
 jupyter notebook App/Traffic_Sign_Classifier.ipynb
 ```
@@ -96,45 +113,6 @@ jupyter notebook App/Traffic_Sign_Classifier.ipynb
 
 4. **View results** with predicted classes and confidence scores
 
-## 📁 Project Structure
-
-```
-Traffic-Sign-Classifier/
-├── App/                                       # Inference Application
-│   ├── Traffic_Sign_Classifier.ipynb         # Inference notebook for images/videos
-│   ├── input/                                # Input folder for images/videos
-│   │   └── README.md                         # Input folder documentation
-│   └── model/                                # Production-ready model storage
-│       ├── GTSRB_resnet50_E18_VAL100.00.pth # Trained model checkpoint
-│       └── README.md                         # Model folder documentation
-├── src/
-│   ├── traffic_sign_classifier_model.ipynb  # Main training notebook
-│   └── utils/
-│       ├── gtsrb_dataset.py                  # Custom GTSRB Dataset class
-│       ├── dataset_counter.py                # Dataset statistics utilities
-│       ├── gpu_utils.py                      # GPU detection and info
-│       └── GTSRB_dataset_count.ipynb         # Dataset analysis notebook
-├── dataset/
-│   ├── Train.csv                             # Training data metadata
-│   ├── Test.csv                              # Test data metadata
-│   ├── Meta.csv                              # Class name mappings
-│   ├── Train/                                # Training images (43 folders)
-│   └── Test/                                 # Test images
-├── models/                                    # Training model checkpoints
-│   ├── GTSRB_resnet50_E18_VAL100.00.pth     # Best trained model
-│   └── README.md                             # Models folder documentation
-├── docs/
-│   ├── GTSRB_resnet50_E18_VAL100.00.md      # Training results documentation
-│   ├── IMPLEMENTATION_VERIFICATION.md        # Complete implementation checklist
-│   ├── QUICK_START.md                        # Quick training guide
-│   └── preprocessing_changes.md              # Preprocessing documentation
-├── utils/
-│   └── kaggle_dataset_installer.py           # GTSRB dataset downloader
-├── requirements.txt                          # Python dependencies
-├── LICENSE                                   # MIT License
-└── README.md                                 # This file
-```
-
 ## 🧠 Model Architectures
 
 ### ResNet50 ⭐ **TRAINED MODEL AVAILABLE**
@@ -142,7 +120,7 @@ Traffic-Sign-Classifier/
 - **Pretrained**: ImageNet (IMAGENET1K_V1)
 - **Classifier**: Dropout(0.4) → Linear(2048 → 43)
 - **Achieved Performance**: 100% validation, 99.11% test accuracy
-- **Model File**: `GTSRB_resnet50_E18_VAL100.00.pth` (available in `models/` and `App/model/`)
+- **Model File**: [`App/model/GTSRB_resnet50_E18_VAL100.00.pth`](App/model/GTSRB_resnet50_E18_VAL100.00.pth)
 
 ### EfficientNet-B3
 - **Parameters**: 12M (more efficient)
@@ -157,11 +135,11 @@ Traffic-Sign-Classifier/
 ```python
 LEARNING_RATE = 0.0001
 MAX_EPOCHS = 30
-BATCH_SIZE = 64
+BATCH_SIZE = 48
 VALIDATION_SPLIT = 0.10
 DROPOUT_RATE = 0.4
 WEIGHT_DECAY = 1e-4
-EARLY_STOPPING_PATIENCE = 7
+EARLY_STOPPING_PATIENCE = 10
 ```
 
 ### Optimization Techniques
@@ -170,7 +148,7 @@ EARLY_STOPPING_PATIENCE = 7
 3. **Data Augmentation**: Rotation (±15°), affine, color jitter, perspective, random erasing
 4. **Class Balancing**: Weighted random sampling + weighted CrossEntropyLoss
 5. **Regularization**: Dropout (0.4) + L2 weight decay (1e-4)
-6. **Early Stopping**: Stop training after 7 epochs without validation improvement
+6. **Early Stopping**: Stop training after 10 epochs without validation improvement
 7. **Gradient Clipping**: Prevent exploding gradients (max_norm=1.0)
 8. **Adaptive Learning Rate**: ReduceLROnPlateau scheduler
 
@@ -220,6 +198,9 @@ models/GTSRB_{architecture}_E{epoch}_VAL{accuracy}.pth
 ```
 GTSRB_efficientnet_b3_E22_VAL99.12.pth
 ```
+
+This is an example filename, not a bundled EfficientNet-B3 checkpoint.
+
 - Architecture: EfficientNet-B3
 - Best epoch: 22
 - Validation accuracy: 99.12%
@@ -240,7 +221,7 @@ from torchvision import models
 import torch.nn as nn
 
 # Load checkpoint
-checkpoint = torch.load('models/GTSRB_resnet50_E18_VAL100.00.pth')
+checkpoint = torch.load('App/model/GTSRB_resnet50_E18_VAL100.00.pth', map_location='cpu')
 
 # Recreate model architecture (ResNet50)
 model = models.resnet50(weights=None)
@@ -290,29 +271,19 @@ print(f"Confidence: {confidence*100:.2f}%")
 
 - **[QUICK_START.md](docs/QUICK_START.md)**: Step-by-step training guide, configuration reference, troubleshooting
 - **[IMPLEMENTATION_VERIFICATION.md](docs/IMPLEMENTATION_VERIFICATION.md)**: Complete technical documentation, verification checklist, performance expectations
-- **[GTSRB_resnet50_E18_VAL100.00.md](docs/GTSRB_resnet50_E18_VAL100.00.md)**: Complete training results and evaluation report
+- **[GTSRB_resnet50_E18_VAL100.00.md](src/archive/documentation/GTSRB_resnet50_E18_VAL100.00.md)**: Complete training results and evaluation report
 - **[preprocessing_changes.md](docs/preprocessing_changes.md)**: Data preprocessing documentation
 
 ## 🛠️ Requirements
 
-```
-torch>=2.0.0
-torchvision>=0.15.0
-numpy>=1.24.0
-pandas>=2.0.0
-matplotlib>=3.7.0
-scikit-learn>=1.3.0
-Pillow>=10.0.0
-tqdm>=4.65.0
-jupyter>=1.0.0
-```
+The project uses PyTorch, TorchVision, NumPy, pandas, Matplotlib, seaborn, tqdm, scikit-learn, OpenCV, and Graphviz. Install the version constraints from [`requirements.txt`](requirements.txt); Jupyter and KaggleHub are installed separately in the quick start command above.
 
-See [`requirements.txt`](requirements.txt) for complete list.
+Pillow is used for image loading and is installed as a dependency of TorchVision.
 
 ## 🐛 Troubleshooting
 
 ### CUDA Out of Memory
-Reduce `BATCH_SIZE` from 64 to 32 or 16 in Global Configuration cell.
+Reduce `BATCH_SIZE` from 48 to 32 or 16 in the Global Configuration cell.
 
 ### Low Accuracy
 - Verify ROI cropping is enabled: `USE_ROI_CROP = True`
@@ -320,7 +291,7 @@ Reduce `BATCH_SIZE` from 64 to 32 or 16 in Global Configuration cell.
 - Ensure data augmentation is on: `USE_AUGMENTATION = True`
 
 ### Dataset Not Found
-Run `python utils/kaggle_dataset_installer.py` and ensure Kaggle API is configured.
+Run `python3 utils/kaggle_dataset_installer.py`, then place the downloaded `Train/` and `Test/` folders under `dataset/`. Configure Kaggle credentials if prompted.
 
 See [`docs/QUICK_START.md`](docs/QUICK_START.md) for more troubleshooting tips.
 
@@ -336,18 +307,18 @@ See [`docs/QUICK_START.md`](docs/QUICK_START.md) for more troubleshooting tips.
 - **Top-5 Accuracy**: 99.97% (correct class in top 5 predictions)
 - **Average Confidence**: 99.87% on correct predictions
 - **Macro F1-Score**: 98.60%
-- **Training Time**: 28 epochs with early stopping
+- **Training Run**: 28 epochs with early stopping
 - **Best Epoch**: 18 (100% validation accuracy)
 
-## 🚗 Use Case: Self-Driving Cars
+## 🚗 Potential Use Case: Road-Sign Research
 
-This classifier is designed for safety-critical applications in autonomous vehicles:
+Traffic sign recognition is relevant to autonomous-vehicle research. This repository demonstrates classification on GTSRB; the reported results do not establish safety or performance in real driving conditions. Further testing would be needed before any vehicle use.
 
-- **High Accuracy**: 96-99% ensures reliable sign recognition
-- **Balanced Performance**: Handles rare sign types effectively
-- **Confidence Scores**: Provides uncertainty estimates for decision-making
-- **Real-time Capable**: Optimized architectures for fast inference
-- **Robust**: Heavy augmentation ensures generalization to various conditions
+- **Benchmark Accuracy**: The trained ResNet50 achieved 99.11% test accuracy on GTSRB; EfficientNet-B3's 96–99% range is an expectation, not a measured result here.
+- **Balanced Performance**: Weighted training and balanced accuracy help assess less common sign types.
+- **Confidence Scores**: Predictions include a confidence score for analysis.
+- **Inference Speed**: The model architectures could be optimized for real-time use; this repository does not provide a speed benchmark.
+- **Image Variation**: Training augmentation introduces varied conditions, while real-world robustness remains to be evaluated.
 
 ## 🤝 Contributing
 
@@ -360,7 +331,7 @@ Contributions are welcome! Areas for improvement:
 
 ## 📄 License
 
-This project is licensed under the **MIT License** - see below for details.
+This project is licensed under the **[MIT License](LICENSE)** - see below for details.
 
 ### Why MIT License?
 - ✅ **Permissive**: Allows commercial use
@@ -378,7 +349,7 @@ This project is licensed under the **MIT License** - see below for details.
 - ❌ No warranty provided
 - ❌ Authors not liable
 
-To add the MIT License, create a `LICENSE` file with:
+The repository's `LICENSE` file contains this text:
 ```
 MIT License
 
